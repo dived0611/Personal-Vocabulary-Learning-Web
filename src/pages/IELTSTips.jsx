@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { BookOpen, PenTool, Mic, CheckCircle, AlertCircle, Lightbulb, Star } from 'lucide-react';
+import { BookOpen, PenTool, Mic, CheckCircle, AlertCircle, Lightbulb, Star, Headphones, Eye } from 'lucide-react';
 
 const tabs = [
   { id: 'grammar', label: 'Grammar', icon: BookOpen },
   { id: 'writing', label: 'Writing', icon: PenTool },
   { id: 'speaking', label: 'Speaking', icon: Mic },
+  { id: 'reading', label: 'Reading', icon: Eye },
+  { id: 'listening', label: 'Listening', icon: Headphones },
 ];
 
 function TipCard({ type = 'tip', title, children }) {
@@ -491,6 +493,202 @@ function SpeakingTab() {
   );
 }
 
+// ─── Reading Tab ─────────────────────────────────────────────────────────────
+
+function ReadingTab() {
+  return (
+    <div>
+      <Section title="Time Management (60 minutes total)">
+        <TipCard type="star" title="Spend exactly 20 minutes per passage">
+          <p>There are 3 passages, each worth the same number of marks. Do not spend 30 mins on Passage 1 and rush Passage 3.</p>
+          <ul className="list-disc ml-4 mt-1 space-y-1">
+            <li><strong>Minutes 0–3:</strong> Skim the passage for overall meaning</li>
+            <li><strong>Minutes 3–18:</strong> Answer questions, scanning for specific info</li>
+            <li><strong>Minutes 18–20:</strong> Review and move on — do NOT get stuck</li>
+          </ul>
+        </TipCard>
+        <TipCard type="warning" title="Never read every word of the passage first">
+          <p>Spending 10 minutes reading the whole passage before looking at questions wastes time. Go straight to the questions, then scan the passage for answers.</p>
+        </TipCard>
+      </Section>
+
+      <Section title="Skimming vs Scanning">
+        <TipCard type="rule" title="Skim for general meaning (30 seconds)">
+          <p>Read only: the title, subheadings, the first sentence of each paragraph, and the last paragraph. This gives you the structure and topic without reading everything.</p>
+        </TipCard>
+        <TipCard type="rule" title="Scan for specific information">
+          <p>When answering questions, look for <strong>keywords</strong> from the question in the passage — names, dates, numbers, capital letters. Your eyes move fast; don't read every word.</p>
+          <ExampleBox
+            right="Question asks about 'Dr Smith's 2019 findings' → scan for 'Smith', '2019', or the paragraph discussing findings."
+            label="Scanning example"
+          />
+        </TipCard>
+      </Section>
+
+      <Section title="True / False / Not Given (Most Difficult Question Type)">
+        <TipCard type="star" title="The three-way distinction explained">
+          <ul className="list-disc ml-4 space-y-1">
+            <li><strong>TRUE:</strong> The passage clearly states this information.</li>
+            <li><strong>FALSE:</strong> The passage clearly contradicts this statement.</li>
+            <li><strong>NOT GIVEN:</strong> The passage neither confirms nor contradicts it — the topic may not even be mentioned.</li>
+          </ul>
+        </TipCard>
+        <TipCard type="warning" title="NOT GIVEN ≠ False">
+          <p>The most common mistake. If you cannot find the information in the passage, it is NOT GIVEN — not False. False requires the passage to actively contradict the statement.</p>
+          <ExampleBox
+            wrong="I can't find it, so it must be False."
+            right="I can't find it anywhere in the passage → NOT GIVEN."
+          />
+        </TipCard>
+        <TipCard type="tip" title="Strategy for T/F/NG questions">
+          <ol className="list-decimal ml-4 space-y-1">
+            <li>Identify the keywords in the statement.</li>
+            <li>Find that section in the passage.</li>
+            <li>Compare the statement to the passage word by word.</li>
+            <li>If not found after a thorough search → NOT GIVEN.</li>
+          </ol>
+        </TipCard>
+      </Section>
+
+      <Section title="Matching Headings">
+        <TipCard type="tip" title="Strategy — read paragraph first, then match">
+          <ol className="list-decimal ml-4 space-y-1">
+            <li>Read the list of headings first to understand what themes exist.</li>
+            <li>Read each paragraph and identify its <strong>main idea</strong> (usually in the first 1–2 sentences).</li>
+            <li>Match the main idea to the most fitting heading.</li>
+            <li>Eliminate headings you've already used.</li>
+          </ol>
+        </TipCard>
+        <TipCard type="warning" title="Don't match on a single keyword">
+          <p>A heading might contain a word that also appears in a paragraph, but the paragraph's <em>main point</em> is different. Always match the overall idea, not just one word.</p>
+        </TipCard>
+      </Section>
+
+      <Section title="Multiple Choice Questions">
+        <TipCard type="tip" title="Use process of elimination">
+          <ol className="list-decimal ml-4 space-y-1">
+            <li>Find the relevant section of the passage (use keywords).</li>
+            <li>Read that section carefully.</li>
+            <li>Eliminate options that are clearly wrong or not mentioned.</li>
+            <li>Be aware of <em>distractors</em> — options that use words from the passage but change the meaning.</li>
+          </ol>
+        </TipCard>
+      </Section>
+
+      <Section title="Summary / Gap-Fill Questions">
+        <TipCard type="rule" title="Always check the word limit">
+          <p>The instruction will say "NO MORE THAN TWO WORDS" or "ONE WORD ONLY". Exceeding the limit = wrong answer, even if the content is correct. Numbers written as digits count as one word.</p>
+        </TipCard>
+        <TipCard type="tip" title="The answer is always in the passage — verbatim">
+          <p>For gap-fill and summary completion, the answer uses the <strong>exact words</strong> from the passage. Never paraphrase — copy the word(s) exactly as written.</p>
+        </TipCard>
+      </Section>
+
+      <Section title="Vocabulary Strategy for Reading">
+        <TipCard type="tip" title="Don't stop at unknown words">
+          <p>You will not know every word. Use context clues: look at the sentence before and after. Ask yourself: is this word positive or negative? Is it a noun, verb, or adjective? The meaning can usually be inferred from context.</p>
+        </TipCard>
+        <TipCard type="tip" title="Paraphrase awareness">
+          <p>The passage and the question will <strong>never use the same words</strong>. The question paraphrases the passage. Train yourself to spot synonyms:</p>
+          <ExampleBox
+            right="Question: 'the author believes children learn better outdoors' → Passage: 'the researcher suggests that outdoor environments enhance children's learning outcomes'"
+            label="Paraphrase in action"
+          />
+        </TipCard>
+      </Section>
+    </div>
+  );
+}
+
+// ─── Listening Tab ────────────────────────────────────────────────────────────
+
+function ListeningTab() {
+  return (
+    <div>
+      <Section title="Before the Recording Plays">
+        <TipCard type="star" title="Use the preparation time to predict answers">
+          <p>You are given 30–45 seconds to read the questions before each section. Use this time to:</p>
+          <ul className="list-disc ml-4 mt-1 space-y-1">
+            <li>Identify what <strong>type of information</strong> you need (a name? a number? a date? an opinion?)</li>
+            <li>Predict the <strong>word type</strong> that fits the gap (noun, verb, adjective)</li>
+            <li>Underline keywords in the questions to focus your listening</li>
+            <li>Notice any word limits ("NO MORE THAN TWO WORDS")</li>
+          </ul>
+        </TipCard>
+      </Section>
+
+      <Section title="During the Recording">
+        <TipCard type="rule" title="The questions follow the order of the recording">
+          <p>Answers always appear in the same order as the questions. If you miss an answer, leave it and move on — do not get stuck and miss the next answers too.</p>
+        </TipCard>
+        <TipCard type="tip" title="Listen for signpost language">
+          <p>Speakers signal important information. Listen for phrases like:</p>
+          <PhraseGrid phrases={[
+            { phrase: 'The main reason is…', note: 'Answer coming' },
+            { phrase: 'What I mean is…', note: 'Clarification / rephrasing' },
+            { phrase: 'Actually, it\'s…', note: 'Correction — write this, not the first thing said' },
+            { phrase: 'I\'d recommend…', note: 'Opinion / suggestion answer' },
+            { phrase: 'The deadline/price/time is…', note: 'Factual answer coming' },
+            { phrase: 'However / but / although…', note: 'The real answer follows the contrast' },
+          ]} />
+        </TipCard>
+        <TipCard type="warning" title="Watch out for changes and corrections">
+          <p>Speakers often say something and then correct themselves. The <strong>corrected version</strong> is the answer.</p>
+          <ExampleBox
+            wrong="Speaker says 'Tuesday' first → you write Tuesday."
+            right="Speaker says 'Tuesday... actually, Wednesday' → write Wednesday."
+          />
+        </TipCard>
+      </Section>
+
+      <Section title="Common Traps">
+        <TipCard type="warning" title="Spelling counts — one mistake = wrong">
+          <p>Write answers clearly and check spelling during the transfer time. These words are commonly misspelled in IELTS:</p>
+          <div className="grid sm:grid-cols-3 gap-2 mt-2">
+            {['accommodation', 'necessary', 'environment', 'government', 'business', 'certificate', 'committee', 'separate', 'beginning'].map(w => (
+              <div key={w} className="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700">{w}</div>
+            ))}
+          </div>
+        </TipCard>
+        <TipCard type="warning" title="Numbers and dates — write them correctly">
+          <ul className="list-disc ml-4 space-y-1">
+            <li>Dates: <em>the 5th of March</em> → write <strong>5th March</strong> or <strong>March 5th</strong> (both accepted)</li>
+            <li>Phone numbers: write exactly as spoken — <strong>0800 442 112</strong></li>
+            <li>Prices: <em>twelve fifty</em> → <strong>£12.50</strong></li>
+            <li>Fractions/percentages: <em>a quarter</em> → <strong>25%</strong> or <strong>1/4</strong> (both accepted)</li>
+          </ul>
+        </TipCard>
+        <TipCard type="warning" title="Distractors — the first answer mentioned is often wrong">
+          <p>In Part 3 especially, speakers discuss and reject options before settling on a final answer. Always wait to hear the <em>final decision</em> before writing.</p>
+        </TipCard>
+      </Section>
+
+      <Section title="Section by Section Strategy">
+        <TipCard type="rule" title="Know what each section looks like">
+          <ul className="list-disc ml-4 space-y-1">
+            <li><strong>Section 1</strong> — Two people, everyday context (booking, enquiry). Gap-fill. <em>Easiest.</em></li>
+            <li><strong>Section 2</strong> — One speaker, monologue (tour, presentation). Map/diagram labelling. <em>Easy–Medium.</em></li>
+            <li><strong>Section 3</strong> — 2–3 speakers, academic discussion. Multiple choice, matching. <em>Hard — many distractors.</em></li>
+            <li><strong>Section 4</strong> — One speaker, academic lecture. Note completion, summary. <em>Hardest — complex vocabulary.</em></li>
+          </ul>
+        </TipCard>
+      </Section>
+
+      <Section title="Transfer Time">
+        <TipCard type="tip" title="You get 10 minutes to transfer answers to the answer sheet">
+          <p>Use this time wisely:</p>
+          <ul className="list-disc ml-4 space-y-1">
+            <li>Check spelling carefully on every answer</li>
+            <li>Make sure you have not exceeded word limits</li>
+            <li>Capitalise proper nouns (names, places)</li>
+            <li>Never leave a blank — guess if you have to (no penalty for wrong answers)</li>
+          </ul>
+        </TipCard>
+      </Section>
+    </div>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function IELTSTips() {
@@ -527,6 +725,8 @@ export default function IELTSTips() {
         {activeTab === 'grammar' && <GrammarTab />}
         {activeTab === 'writing' && <WritingTab />}
         {activeTab === 'speaking' && <SpeakingTab />}
+        {activeTab === 'reading' && <ReadingTab />}
+        {activeTab === 'listening' && <ListeningTab />}
       </div>
     </div>
   );
