@@ -1,11 +1,12 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BookOpen, LayoutDashboard, PlusCircle, Layers, HelpCircle, BarChart2,
-  BookMarked, Menu, X, GraduationCap
+  BookMarked, Menu, X, GraduationCap, PenLine, LogIn, LogOut, Cloud, Loader2
 } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '../store/useStore';
 import { isDue } from '../utils/spacedRepetition';
+import { supabase } from '../lib/supabase';
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -13,14 +14,16 @@ const navItems = [
   { to: '/words/add', icon: PlusCircle, label: 'Add Word' },
   { to: '/flashcards', icon: Layers, label: 'Flashcards' },
   { to: '/quiz', icon: HelpCircle, label: 'Quiz' },
+  { to: '/practice', icon: PenLine, label: 'Writing' },
   { to: '/stats', icon: BarChart2, label: 'Statistics' },
   { to: '/ielts', icon: GraduationCap, label: 'IELTS Tips' },
 ];
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const words = useStore((s) => s.words);
+  const { words, user, syncing, signOut } = useStore();
   const dueCount = words.filter((w) => w.status === 'learning' && isDue(w)).length;
+  const navigate = useNavigate();
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
@@ -78,8 +81,38 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* Footer */}
-        <div className="px-5 py-4 border-t border-gray-100">
+        {/* Footer — sync / account */}
+        <div className="px-4 py-3 border-t border-gray-100 space-y-2">
+          {supabase ? (
+            user ? (
+              <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    {syncing
+                      ? <Loader2 size={12} className="text-primary-500 animate-spin" />
+                      : <Cloud size={12} className="text-emerald-500" />
+                    }
+                    <span className="text-xs text-gray-500 truncate">{user.email}</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { signOut(); setSidebarOpen(false); }}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  title="Sign out"
+                >
+                  <LogOut size={13} />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => { navigate('/auth'); setSidebarOpen(false); }}
+                className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-gray-500 hover:bg-gray-50 hover:text-primary-700 transition-colors border border-dashed border-gray-200"
+              >
+                <LogIn size={13} />
+                Sign in to sync
+              </button>
+            )
+          ) : null}
           <p className="text-xs text-gray-400">
             {words.length} words · {words.filter(w => w.status === 'learned').length} learned
           </p>

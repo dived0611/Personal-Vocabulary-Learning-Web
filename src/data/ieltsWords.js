@@ -852,7 +852,7 @@ export const ieltsWords = [
   {
     word: 'inevitable',
     definition: 'Certain to happen; unable to be avoided or prevented.',
-    synonyms: ['unavoidable', 'certain', 'inescapable', 'certain'],
+    synonyms: ['unavoidable', 'certain', 'inescapable', 'guaranteed'],
     antonyms: ['avoidable', 'preventable', 'unlikely', 'uncertain'],
     exampleSentence: 'Many economists believe that job automation is inevitable in the digital age.',
     partOfSpeech: 'adjective',
