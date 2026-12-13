@@ -12,17 +12,19 @@ import IELTSTips from './pages/IELTSTips';
 import Auth from './pages/Auth';
 import WritingPractice from './pages/WritingPractice';
 import { useStore } from './store/useStore';
-import ieltsWords from './data/ieltsWords';
+import ieltsWords, { TOPIC_MAP } from './data/ieltsWords';
 
 export default function App() {
   const initAuth = useStore((s) => s.initAuth);
   const seedIELTS = useStore((s) => s.seedIELTS);
   const deduplicateWords = useStore((s) => s.deduplicateWords);
+  const migrateTopics = useStore((s) => s.migrateTopics);
 
   useEffect(() => {
     initAuth();
-    deduplicateWords();   // fix any existing duplicates
-    seedIELTS(ieltsWords); // auto-load IELTS words on first ever launch
+    deduplicateWords();
+    seedIELTS(ieltsWords);
+    migrateTopics(TOPIC_MAP); // assign topics to any existing words missing them
   }, []);
 
   return (

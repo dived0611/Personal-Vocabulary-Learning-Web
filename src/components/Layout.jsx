@@ -3,7 +3,7 @@ import {
   BookOpen, LayoutDashboard, PlusCircle, Layers, HelpCircle, BarChart2,
   BookMarked, Menu, X, GraduationCap, PenLine, LogIn, LogOut, Cloud, Loader2
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { isDue } from '../utils/spacedRepetition';
 import { supabase } from '../lib/supabase';
@@ -21,9 +21,11 @@ const navItems = [
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { words, user, syncing, signOut } = useStore();
+  const { words, user, syncing, signOut, streakDays, reviewedToday, recordStudyActivity } = useStore();
   const dueCount = words.filter((w) => w.status === 'learning' && isDue(w)).length;
   const navigate = useNavigate();
+
+  useEffect(() => { recordStudyActivity(); }, []);
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
@@ -113,6 +115,19 @@ export default function Layout() {
               </button>
             )
           ) : null}
+          {streakDays > 0 && (
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span className="text-base leading-none">🔥</span>
+                <span className="text-xs font-semibold text-orange-600">
+                  {streakDays}-day streak
+                </span>
+              </div>
+              {reviewedToday > 0 && (
+                <span className="text-xs text-gray-400">{reviewedToday} reviewed today</span>
+              )}
+            </div>
+          )}
           <p className="text-xs text-gray-400">
             {words.length} words · {words.filter(w => w.status === 'learned').length} learned
           </p>

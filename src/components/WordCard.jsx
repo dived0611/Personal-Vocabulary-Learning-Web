@@ -36,6 +36,11 @@ export default function WordCard({ word, onDelete }) {
                 {word.partOfSpeech}
               </span>
             )}
+            {word.topic && (
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600 border border-indigo-100">
+                {word.topic}
+              </span>
+            )}
             {word.difficulty && (
               <span className={`badge-${word.difficulty}`}>
                 {word.difficulty}

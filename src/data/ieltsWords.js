@@ -1,7 +1,7 @@
 // IELTS vocabulary dataset — B1→C1 upgrades, academic verbs/nouns/adjectives/adverbs
 // Source: IELTS Complete Survival Guide
 
-export const ieltsWords = [
+const rawIeltsWords = [
   // ── B1 → C1 Upgrades ──────────────────────────────────────────────────────
   {
     word: 'alter',
@@ -2164,4 +2164,82 @@ export const ieltsWords = [
   },
 ];
 
+// Topic assignments for every word
+const TOPIC_MAP = {
+  // B1→C1 Upgrades & General Academic
+  alter: 'Academic', enhance: 'Academic', initiate: 'Academic', substantial: 'Academic',
+  negligible: 'Academic', adequate: 'Academic', demonstrate: 'Academic', assert: 'Academic',
+  ambiguous: 'Academic', arduous: 'Academic', evident: 'Academic', ubiquitous: 'Academic',
+  acquire: 'Academic', facilitate: 'Academic', contend: 'Academic', utilise: 'Academic',
+  exacerbate: 'Academic', alleviate: 'Academic', mitigate: 'Academic',
+  surge: 'Academic', plummet: 'Academic', paramount: 'Academic',
+  detrimental: 'Academic', obsolete: 'Academic', affluent: 'Society', deprived: 'Society',
+  // Academic Verbs
+  advocate: 'Academic Verbs', allocate: 'Academic Verbs', anticipate: 'Academic Verbs',
+  compel: 'Academic Verbs', deter: 'Academic Verbs', diminish: 'Academic Verbs',
+  foster: 'Academic Verbs', hinder: 'Academic Verbs', implement: 'Academic Verbs',
+  impose: 'Academic Verbs', jeopardise: 'Academic Verbs', neglect: 'Academic Verbs',
+  outweigh: 'Academic Verbs', undermine: 'Academic Verbs', pursue: 'Academic Verbs',
+  regulate: 'Academic Verbs', consolidate: 'Academic Verbs', contradict: 'Academic Verbs',
+  fluctuate: 'Academic Verbs', formulate: 'Academic Verbs', perceive: 'Academic Verbs',
+  sustain: 'Academic Verbs', transform: 'Academic Verbs', reinforce: 'Academic Verbs',
+  attribute: 'Academic Verbs', justify: 'Academic Verbs', stimulate: 'Academic Verbs',
+  overcome: 'Academic Verbs',
+  // Academic Nouns
+  burden: 'Academic Nouns', consequence: 'Academic Nouns', drawback: 'Academic Nouns',
+  phenomenon: 'Academic Nouns', incentive: 'Academic Nouns', misconception: 'Academic Nouns',
+  outcome: 'Academic Nouns', perspective: 'Academic Nouns', scarcity: 'Academic Nouns',
+  stance: 'Academic Nouns', tendency: 'Academic Nouns', 'well-being': 'Academic Nouns',
+  aspiration: 'Academic Nouns', constraint: 'Academic Nouns', disparity: 'Academic Nouns',
+  framework: 'Academic Nouns', infrastructure: 'Academic Nouns', transition: 'Academic Nouns',
+  notion: 'Academic Nouns',
+  // Adjectives
+  adverse: 'Adjectives', counterproductive: 'Adjectives', 'far-reaching': 'Adjectives',
+  pressing: 'Adjectives', feasible: 'Adjectives', viable: 'Adjectives',
+  inevitable: 'Adjectives', equitable: 'Adjectives', sustainable: 'Adjectives',
+  chronic: 'Adjectives', compelling: 'Adjectives', controversial: 'Adjectives',
+  fundamental: 'Adjectives', gradual: 'Adjectives', profound: 'Adjectives',
+  integral: 'Adjectives', excessive: 'Adjectives',
+  // Adverbs
+  arguably: 'Adverbs', inevitably: 'Adverbs', predominantly: 'Adverbs',
+  disproportionately: 'Adverbs', inextricably: 'Adverbs',
+  // Collocations
+  'give rise to': 'Collocations', 'in conjunction with': 'Collocations',
+  'with regard to': 'Collocations', 'on the grounds that': 'Collocations',
+  // Environment
+  biodiversity: 'Environment', 'carbon footprint': 'Environment', renewable: 'Environment',
+  emissions: 'Environment', ecosystem: 'Environment', conservation: 'Environment',
+  contamination: 'Environment', deforestation: 'Environment',
+  // Technology
+  automation: 'Technology', surveillance: 'Technology', innovation: 'Technology',
+  misinformation: 'Technology', 'digital divide': 'Technology', globalisation: 'Technology',
+  // Health
+  sedentary: 'Health', epidemic: 'Health', preventable: 'Health',
+  mortality: 'Health', obesity: 'Health', pandemic: 'Health',
+  // Economy
+  stagnation: 'Economy', austerity: 'Economy', entrepreneur: 'Economy',
+  inequality: 'Economy', subsidy: 'Economy', urbanisation: 'Economy', remuneration: 'Economy',
+  // Education
+  literacy: 'Education', curriculum: 'Education', compulsory: 'Education',
+  meritocracy: 'Education', socialisation: 'Education',
+  // Society
+  privilege: 'Society', discrimination: 'Society',
+  // Government
+  legislation: 'Government', accountability: 'Government', transparency: 'Government',
+  sovereignty: 'Government', welfare: 'Government',
+  // Task 1 Trends
+  plateau: 'Task 1', fluctuation: 'Task 1', marginally: 'Task 1', dramatically: 'Task 1',
+  // High-Scoring
+  pragmatic: 'High-Scoring', altruistic: 'High-Scoring', cognitive: 'High-Scoring',
+  empirical: 'High-Scoring', polarise: 'High-Scoring', rhetoric: 'High-Scoring',
+  resilience: 'High-Scoring', cohesion: 'High-Scoring', demographic: 'High-Scoring',
+  migratory: 'High-Scoring',
+};
+
+export const ieltsWords = rawIeltsWords.map((w) => ({
+  ...w,
+  topic: TOPIC_MAP[w.word] || 'Academic',
+}));
+
+export { TOPIC_MAP };
 export default ieltsWords;

@@ -8,6 +8,11 @@ import { exportToPDF } from '../utils/exportPDF';
 import { exportToExcel } from '../utils/exportExcel';
 import { BookMarked } from 'lucide-react';
 
+const TOPIC_ORDER = [
+  'Academic', 'Academic Verbs', 'Academic Nouns', 'Adjectives', 'Adverbs', 'Collocations',
+  'Environment', 'Technology', 'Health', 'Economy', 'Education', 'Society', 'Government',
+  'Task 1', 'High-Scoring',
+];
 const PARTS_OF_SPEECH = ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'pronoun', 'interjection', 'other'];
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const STATUSES = ['learning', 'learned'];
@@ -23,7 +28,7 @@ const SORT_OPTIONS = [
 export default function Words() {
   const { words, deleteWord } = useStore();
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({ pos: '', difficulty: '', status: '' });
+  const [filters, setFilters] = useState({ pos: '', difficulty: '', status: '', topic: '' });
   const [sort, setSort] = useState('dateAdded_desc');
   const [showFilters, setShowFilters] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -45,6 +50,7 @@ export default function Words() {
           w.translation?.toLowerCase().includes(q)
       );
     }
+    if (filters.topic) result = result.filter((w) => w.topic === filters.topic);
     if (filters.pos) result = result.filter((w) => w.partOfSpeech === filters.pos);
     if (filters.difficulty) result = result.filter((w) => w.difficulty === filters.difficulty);
     if (filters.status) result = result.filter((w) => w.status === filters.status);
@@ -77,6 +83,11 @@ export default function Words() {
       setTimeout(() => setConfirmDelete(null), 3000);
     }
   };
+
+  const availableTopics = useMemo(() => {
+    const topicsInWords = new Set(words.map((w) => w.topic).filter(Boolean));
+    return TOPIC_ORDER.filter((t) => topicsInWords.has(t));
+  }, [words]);
 
   const activeFiltersCount = Object.values(filters).filter(Boolean).length;
 
@@ -164,6 +175,25 @@ export default function Words() {
         </button>
       </div>
 
+      {/* Topic chips */}
+      {availableTopics.length > 0 && (
+        <div className="flex gap-1.5 flex-wrap mb-3">
+          {availableTopics.map((topic) => (
+            <button
+              key={topic}
+              onClick={() => setFilter('topic', topic)}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
+                filters.topic === topic
+                  ? 'bg-primary-600 text-white border-primary-600'
+                  : 'bg-white text-gray-500 border-gray-200 hover:border-primary-400 hover:text-primary-600'
+              }`}
+            >
+              {topic}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Filter panel */}
       {showFilters && (
         <div className="card p-4 mb-4 animate-slide-up">
@@ -232,7 +262,7 @@ export default function Words() {
           {activeFiltersCount > 0 && (
             <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end">
               <button
-                onClick={() => setFilters({ pos: '', difficulty: '', status: '' })}
+                onClick={() => setFilters({ pos: '', difficulty: '', status: '', topic: '' })}
                 className="text-xs text-primary-600 hover:underline font-medium"
               >
                 Clear all filters
@@ -262,7 +292,7 @@ export default function Words() {
           description="Try adjusting your search or filters."
           action={
             <button
-              onClick={() => { setSearch(''); setFilters({ pos: '', difficulty: '', status: '' }); }}
+              onClick={() => { setSearch(''); setFilters({ pos: '', difficulty: '', status: '', topic: '' }); }}
               className="btn-secondary"
             >
               Clear search

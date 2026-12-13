@@ -35,6 +35,9 @@ export const useStore = create(
       user: null,
       syncing: false,
       ieltsSeeded: false,
+      streakDays: 0,
+      lastStudyDate: null,
+      reviewedToday: 0,
 
       // ── Auth ───────────────────────────────────────────────────────────────
 
@@ -108,6 +111,27 @@ export const useStore = create(
         set({ syncing: false });
       },
 
+      // ── Streak tracking ───────────────────────────────────────────────────
+
+      recordStudyActivity: () => {
+        const today = new Date().toDateString();
+        const { lastStudyDate, streakDays, reviewedToday } = get();
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        const newStreak = lastStudyDate === today
+          ? streakDays
+          : lastStudyDate === yesterday
+            ? streakDays + 1
+            : 1;
+        const newReviewedToday = lastStudyDate === today ? reviewedToday : 0;
+        set({ streakDays: newStreak, lastStudyDate: today, reviewedToday: newReviewedToday });
+      },
+
+      incrementReviewedToday: () => {
+        const today = new Date().toDateString();
+        const { lastStudyDate, reviewedToday } = get();
+        set({ reviewedToday: lastStudyDate === today ? reviewedToday + 1 : 1 });
+      },
+
       // ── IELTS auto-seed & deduplication ───────────────────────────────────
 
       seedIELTS: (ieltsWords) => {
@@ -142,6 +166,19 @@ export const useStore = create(
         if (unique.length < words.length) {
           set({ words: unique });
         }
+      },
+
+      // ── Topic migration (assigns topic to seeded words missing it) ───────
+
+      migrateTopics: (topicMap) => {
+        const { words } = get();
+        const needsMigration = words.some((w) => !w.topic);
+        if (!needsMigration) return;
+        set({
+          words: words.map((w) =>
+            w.topic ? w : { ...w, topic: topicMap[w.word] || 'Academic' }
+          ),
+        });
       },
 
       // ── Word CRUD ──────────────────────────────────────────────────────────
@@ -188,6 +225,8 @@ export const useStore = create(
         set((state) => ({
           words: state.words.map((w) => (w.id === id ? updated : w)),
         }));
+        get().recordStudyActivity();
+        get().incrementReviewedToday();
         const { user } = get();
         if (user) sbUpsertWord(updated, user.id);
       },
@@ -254,6 +293,9 @@ export const useStore = create(
         words: state.words,
         practiceEntries: state.practiceEntries,
         ieltsSeeded: state.ieltsSeeded,
+        streakDays: state.streakDays,
+        lastStudyDate: state.lastStudyDate,
+        reviewedToday: state.reviewedToday,
       }),
     }
   )
