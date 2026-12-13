@@ -34,6 +34,7 @@ export const useStore = create(
       practiceEntries: [],
       user: null,
       syncing: false,
+      ieltsSeeded: false,
 
       // ── Auth ───────────────────────────────────────────────────────────────
 
@@ -88,14 +89,10 @@ export const useStore = create(
 
         if (remoteWords) {
           const remote = remoteWords.map((r) => r.data);
-          // Merge: remote wins on conflict (by id), keep local-only words
           const remoteIds = new Set(remote.map((w) => w.id));
           const localOnly = localWords.filter((w) => !remoteIds.has(w.id));
           const merged = [...remote, ...localOnly];
-
-          // Push local-only words up to Supabase
           localOnly.forEach((w) => sbUpsertWord(w, userId));
-
           set({ words: merged });
         }
 
@@ -109,6 +106,42 @@ export const useStore = create(
         }
 
         set({ syncing: false });
+      },
+
+      // ── IELTS auto-seed & deduplication ───────────────────────────────────
+
+      seedIELTS: (ieltsWords) => {
+        if (get().ieltsSeeded) return;
+        const existing = new Set(get().words.map((w) => w.word.toLowerCase()));
+        const toAdd = ieltsWords
+          .filter((w) => !existing.has(w.word.toLowerCase()))
+          .map((w) => ({
+            ...w,
+            id: crypto.randomUUID(),
+            synonyms: w.synonyms || [],
+            antonyms: w.antonyms || [],
+            wordFamily: w.wordFamily || [],
+            status: 'learning',
+            dateAdded: new Date().toISOString(),
+            ...getInitialWordState(),
+          }));
+        set((state) => ({ words: [...state.words, ...toAdd], ieltsSeeded: true }));
+        const { user } = get();
+        if (user) toAdd.forEach((w) => sbUpsertWord(w, user.id));
+      },
+
+      deduplicateWords: () => {
+        const { words } = get();
+        const seen = new Set();
+        const unique = words.filter((w) => {
+          const key = w.word.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        if (unique.length < words.length) {
+          set({ words: unique });
+        }
       },
 
       // ── Word CRUD ──────────────────────────────────────────────────────────
@@ -173,17 +206,21 @@ export const useStore = create(
       },
 
       importWords: (newWords) => {
-        const withIds = newWords.map((w) => ({
-          ...w,
-          id: w.id || crypto.randomUUID(),
-          synonyms: Array.isArray(w.synonyms) ? w.synonyms : (w.synonyms ? w.synonyms.split(',').map((s) => s.trim()) : []),
-          antonyms: Array.isArray(w.antonyms) ? w.antonyms : (w.antonyms ? w.antonyms.split(',').map((s) => s.trim()) : []),
-          wordFamily: Array.isArray(w.wordFamily) ? w.wordFamily : [],
-          status: w.status || 'learning',
-          dateAdded: w.dateAdded || new Date().toISOString(),
-          ...(!w.nextReviewDate ? getInitialWordState() : {}),
-        }));
-        const toAdd = withIds.filter((nw) => !get().words.find((ew) => ew.id === nw.id));
+        const existingIds = new Set(get().words.map((w) => w.id));
+        const existingTexts = new Set(get().words.map((w) => w.word.toLowerCase()));
+        const toAdd = newWords
+          .filter((w) => !existingTexts.has(w.word.toLowerCase()))
+          .map((w) => ({
+            ...w,
+            id: w.id || crypto.randomUUID(),
+            synonyms: Array.isArray(w.synonyms) ? w.synonyms : (w.synonyms ? w.synonyms.split(',').map((s) => s.trim()) : []),
+            antonyms: Array.isArray(w.antonyms) ? w.antonyms : (w.antonyms ? w.antonyms.split(',').map((s) => s.trim()) : []),
+            wordFamily: Array.isArray(w.wordFamily) ? w.wordFamily : [],
+            status: w.status || 'learning',
+            dateAdded: w.dateAdded || new Date().toISOString(),
+            ...(!w.nextReviewDate ? getInitialWordState() : {}),
+          }))
+          .filter((w) => !existingIds.has(w.id));
         set((state) => ({ words: [...state.words, ...toAdd] }));
         const { user } = get();
         if (user) toAdd.forEach((w) => sbUpsertWord(w, user.id));
@@ -213,10 +250,10 @@ export const useStore = create(
     {
       name: 'lexara-storage',
       version: 1,
-      // Don't persist user — re-check auth on every load
       partialize: (state) => ({
         words: state.words,
         practiceEntries: state.practiceEntries,
+        ieltsSeeded: state.ieltsSeeded,
       }),
     }
   )

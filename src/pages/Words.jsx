@@ -1,13 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Filter, PlusCircle, SortAsc, Download, Trash2, X, BookOpen } from 'lucide-react';
+import { Search, Filter, PlusCircle, Download, Trash2, X } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import WordCard from '../components/WordCard';
 import EmptyState from '../components/EmptyState';
 import { exportToPDF } from '../utils/exportPDF';
 import { exportToExcel } from '../utils/exportExcel';
 import { BookMarked } from 'lucide-react';
-import ieltsWords from '../data/ieltsWords';
 
 const PARTS_OF_SPEECH = ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'pronoun', 'interjection', 'other'];
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
@@ -22,20 +21,13 @@ const SORT_OPTIONS = [
 ];
 
 export default function Words() {
-  const { words, deleteWord, importWords } = useStore();
+  const { words, deleteWord } = useStore();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({ pos: '', difficulty: '', status: '' });
   const [sort, setSort] = useState('dateAdded_desc');
   const [showFilters, setShowFilters] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
-  const [importDone, setImportDone] = useState(false);
-
-  const handleImportIELTS = () => {
-    importWords(ieltsWords);
-    setImportDone(true);
-    setTimeout(() => setImportDone(false), 3000);
-  };
 
   const setFilter = (key, val) =>
     setFilters((prev) => ({ ...prev, [key]: prev[key] === val ? '' : val }));
@@ -97,14 +89,6 @@ export default function Words() {
           <p className="page-subtitle">{words.length} words total · {filtered.length} shown</p>
         </div>
         <div className="flex gap-2">
-          <button
-            onClick={handleImportIELTS}
-            className="btn-secondary"
-            title="Add ~65 IELTS vocabulary words to your library"
-          >
-            <BookOpen size={15} />
-            Import IELTS
-          </button>
           <div className="relative">
             <button
               onClick={() => setExportOpen(!exportOpen)}
@@ -294,14 +278,6 @@ export default function Words() {
               onDelete={handleDelete}
             />
           ))}
-        </div>
-      )}
-
-      {/* Import success toast */}
-      {importDone && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-700 text-white text-sm px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 animate-slide-up z-50">
-          <BookOpen size={15} />
-          <span>IELTS words imported! Duplicates were skipped.</span>
         </div>
       )}
 
